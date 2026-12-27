@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ইউজার - সিরিয়াল বুকিং</title>
+  <style>
+    body { font-family: sans-serif; padding: 20px; background: #f4f4f9; text-align: center; }
+    .card { background: white; padding: 20px; border-radius: 10px; max-width: 360px; margin: auto; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+    input, button { width: 92%; padding: 10px; margin: 8px 0; border-radius: 6px; border: 1px solid #ccc; }
+    button { background: #1a73e8; color: white; border: none; font-weight: bold; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>সেলুন সিরিয়াল (ইউজার)</h2>
+    <input type="text" id="userName" placeholder="আপনার নাম লিখুন">
+    <input type="tel" id="userPhone" placeholder="মোবাইল নম্বর">
+    <button id="bookBtn">সিরিয়াল নিন</button>
+    <p id="status" style="color: green; font-weight: bold;"></p>
+    <hr>
+    <a href="admin.html">অ্যাডমিন প্যানেলে যান</a>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCN16vHFq4hnDgvwxLhA5dsxLqUConjK_A",
+      authDomain: "homait-deefe.firebaseapp.com",
+      projectId: "homait-deefe",
+      storageBucket: "homait-deefe.firebasestorage.app",
+      messagingSenderId: "373005471044",
+      appId: "1:373005471044:web:736b4c9b8c0e342da95b11",
+      measurementId: "G-MDPNND42N2"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    document.getElementById('bookBtn').addEventListener('click', async () => {
+      const name = document.getElementById('userName').value.trim();
+      const phone = document.getElementById('userPhone').value.trim();
+      const status = document.getElementById('status');
+
+      if (!name || !phone) {
+        alert('নাম ও নম্বর দিন');
+        return;
+      }
+
+      status.style.color = '#555';
+      status.innerText = 'সেভ হচ্ছে...';
+
+      try {
+        await addDoc(collection(db, 'serials'), {
+          name,
+          phone,
+          createdAt: serverTimestamp(),
+          timeText: new Date().toLocaleTimeString('bn-BD')
+        });
+        status.style.color = 'green';
+        status.innerText = 'সিরিয়াল সফলভাবে জমা হয়েছে!';
+        document.getElementById('userName').value = '';
+        document.getElementById('userPhone').value = '';
+      } catch (err) {
+        status.style.color = 'red';
+        status.innerText = 'সমস্যা হয়েছে: ' + err.message;
+      }
+    });
+  </script>
+</body>
+</html>
